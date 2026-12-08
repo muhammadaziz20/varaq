@@ -1,0 +1,483 @@
+<!doctype html>
+<html lang="uz" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Varaq Studiya</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400..800&family=JetBrains+Mono:wght@400..700&display=swap">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/fold/foldgutter.min.css">
+<style>
+:root{
+  --f-body:'Manrope',system-ui,-apple-system,'Segoe UI',sans-serif; --f-mono:'JetBrains Mono',ui-monospace,Consolas,monospace;
+  --bg:#0b1020; --ink:#e7ecf8; --muted:#93a0bf; --accent:#7c8bff; --on-accent:#fff; --danger:#ff7a90; --ok:#6fe3a2; --warn:#ffd166;
+  --glass:rgba(26,32,62,.55); --gbr:rgba(255,255,255,.16); --ghi:rgba(255,255,255,.28); --edge:rgba(2,4,12,.68); --well:rgba(6,9,24,.45);
+  --o1:rgba(107,123,255,.5); --o2:rgba(255,92,138,.28); --o3:rgba(40,200,170,.22);
+  --ed-bg:#0b1018; --ed-fg:#d6deeb; --ed-gut:#5f6c82; --ed-line:#151d2b; --ed-sel:#26418f;
+  --syn-tag:#569cd6; --syn-attr:#9cdcfe; --syn-str:#ce9178; --syn-com:#6a9955; --syn-num:#b5cea8; --syn-kw:#c586c0; --syn-prop:#9cdcfe; --syn-pun:#808e9f;
+  --key:linear-gradient(180deg,rgba(255,255,255,.2),rgba(255,255,255,.06));
+  color-scheme:dark;
+}
+:root[data-theme="light"]{
+  --bg:#e6ebf6; --ink:#16202e; --muted:#5a667a; --accent:#2446f0; --on-accent:#fff; --danger:#c62f2f; --ok:#0b7a5b; --warn:#a55a00;
+  --glass:rgba(255,255,255,.6); --gbr:rgba(255,255,255,.85); --ghi:#fff; --edge:rgba(98,118,178,.45); --well:rgba(255,255,255,.45);
+  --o1:rgba(120,140,255,.55); --o2:rgba(255,140,172,.42); --o3:rgba(90,212,192,.42);
+  --ed-bg:#fbfcfe; --ed-fg:#1f2a3a; --ed-gut:#8a96a8; --ed-line:#eef2f8; --ed-sel:#cfdbff;
+  --syn-tag:#b5233f; --syn-attr:#a55a00; --syn-str:#0b7a5b; --syn-com:#7b8798; --syn-num:#0b6fa8; --syn-kw:#7a3fd0; --syn-prop:#1e56d4; --syn-pun:#5a667a;
+  --key:linear-gradient(180deg,rgba(255,255,255,.95),rgba(255,255,255,.5));
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{height:100%;margin:0}
+html{background:var(--bg)}
+body{font:500 13px/1.4 var(--f-body);color:var(--ink);overflow:hidden;position:relative}
+body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:.7;background:radial-gradient(55% 50% at 10% 6%,var(--o1),transparent 72%),radial-gradient(48% 48% at 92% 10%,var(--o2),transparent 72%),radial-gradient(60% 60% at 68% 100%,var(--o3),transparent 72%);transform:translateZ(0)}
+button{font:inherit;color:inherit;cursor:pointer}
+.glass{background:linear-gradient(140deg,rgba(255,255,255,.14),rgba(255,255,255,0) 42%),var(--glass);border:1px solid var(--gbr);border-radius:16px;box-shadow:0 14px 34px -12px rgba(0,0,0,.55),inset 0 1px 0 var(--ghi)}
+#app{display:grid;grid-template-rows:auto 1fr auto;gap:8px;height:100vh;padding:8px}
+/* sarlavha */
+.bar{display:flex;align-items:center;gap:12px;padding:6px 10px;min-height:44px}
+.brand{display:flex;align-items:center;gap:8px;font-weight:800;letter-spacing:.2px}
+.brand svg{width:22px;height:22px}
+.ttl{flex:1;text-align:center;color:var(--muted);font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tools{display:flex;gap:6px}
+.tb{border:1px solid var(--gbr);background:var(--key);border-radius:10px;padding:6px 12px;font-weight:700;box-shadow:0 3px 0 var(--edge),inset 0 1px 0 var(--ghi)}
+.tb.pri{background:linear-gradient(180deg,#8b99ff,#5b6bff);color:#fff;border-color:rgba(255,255,255,.45)}
+.tb:active{transform:translateY(2px);box-shadow:0 1px 0 var(--edge)}
+.tb:disabled{opacity:.5;cursor:default}
+/* asosiy */
+.main{display:grid;grid-template-columns:50px 250px minmax(0,1fr);gap:8px;min-height:0}
+.act{display:flex;flex-direction:column;align-items:center;gap:6px;padding:8px 5px}
+.ab{width:38px;height:38px;border-radius:11px;border:1px solid transparent;background:transparent;display:grid;place-items:center;color:var(--muted)}
+.ab svg{width:20px;height:20px}
+.ab.on{color:var(--ink);border-color:var(--gbr);background:var(--key)}
+.act .sp{flex:1}
+.side{display:flex;flex-direction:column;min-height:0;overflow:hidden}
+.sh{padding:12px 14px 6px;font-size:10.5px;letter-spacing:1.2px;font-weight:800;color:var(--muted);display:flex;justify-content:space-between;align-items:center}
+.tree{padding:2px 8px;overflow:auto;flex:1}
+.fold{display:flex;align-items:center;gap:6px;padding:6px 8px;font-weight:800;font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.6px}
+.files{display:flex;flex-direction:column;gap:2px;padding-left:6px}
+.f{display:flex;align-items:center;gap:9px;padding:7px 10px;border-radius:10px;border:1px solid transparent;background:transparent;text-align:left;width:100%}
+.f .ic{width:18px;height:18px;flex:none;display:grid;place-items:center;font:800 9px var(--f-mono);border-radius:4px;color:#fff}
+.f .ic.html{background:#e8643c}.f .ic.css{background:#3b82f6}.f .ic.js{background:#e8b82c;color:#1d1d1d}.f .ic.all{background:#8b5cf6}
+.f .nm{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.f .dot{width:8px;height:8px;border-radius:50%;background:var(--warn);flex:none}
+.f .ro{font-size:10px;color:var(--muted);flex:none}
+.f.on{color:var(--ink);font-weight:700}
+.sfoot{padding:10px 14px;font-size:11.5px;color:var(--muted);border-top:1px solid var(--gbr);line-height:1.5}
+kbd{font:600 10.5px var(--f-mono);padding:1px 5px;border-radius:5px;border:1px solid var(--gbr);background:var(--well)}
+.work{display:grid;grid-template-rows:minmax(0,1fr) auto;gap:8px;min-height:0;min-width:0}
+.edwrap{display:flex;flex-direction:column;min-height:0;overflow:visible;position:relative}
+.tabrow{display:flex;align-items:center;gap:8px;padding:6px 8px 0 8px}
+.tabs{flex:1;display:flex;gap:4px;overflow-x:auto;min-width:0;padding-bottom:6px;scrollbar-width:thin}
+.tab{display:flex;align-items:center;gap:8px;padding:6px 8px 6px 12px;border-radius:10px;border:1px solid transparent;background:transparent;white-space:nowrap;color:var(--muted)}
+.tab.on{color:var(--ink);font-weight:700}
+.tab .x{width:18px;height:18px;border-radius:5px;display:grid;place-items:center;opacity:.6;font-size:13px;line-height:1}
+.tab .x:hover{opacity:1;background:var(--well)}
+.tab .dot{width:8px;height:8px;border-radius:50%;background:var(--warn)}
+.runw{position:relative;padding-bottom:6px}
+.runb{display:flex;align-items:center;gap:7px;padding:6px 14px 6px 11px;border-radius:11px;border:1px solid rgba(255,255,255,.45);background:linear-gradient(180deg,#8b99ff,#5b6bff);color:#fff;font-weight:800;box-shadow:0 3px 0 var(--edge),inset 0 1px 0 rgba(255,255,255,.5)}
+.runb svg{width:14px;height:14px}
+.menu{position:absolute;right:0;top:100%;margin-top:-2px;z-index:50;min-width:230px;padding:6px;border-radius:14px;background:linear-gradient(140deg,rgba(255,255,255,.16),rgba(255,255,255,0) 42%),var(--glass);background-color:#141a36;border:1px solid var(--gbr);box-shadow:0 18px 40px -12px rgba(0,0,0,.7),inset 0 1px 0 var(--ghi)}
+:root[data-theme="light"] .menu{background-color:#f4f7ff}
+.mi{display:flex;flex-direction:column;align-items:flex-start;gap:1px;width:100%;padding:9px 12px;border-radius:10px;border:1px solid transparent;background:transparent;text-align:left}
+.mi small{color:var(--muted);font-weight:500;font-size:11.5px}
+.mi .ck{margin-left:auto}
+.mi[aria-checked=true] b::after{content:" \2713";color:var(--ok)}
+.crumb{padding:4px 14px 8px;font:500 11.5px var(--f-mono);color:var(--muted);border-bottom:1px solid var(--gbr)}
+.split{flex:1;display:grid;grid-template-columns:minmax(0,1fr) var(--pvw,44%);min-height:0}
+.split.nopv{grid-template-columns:minmax(0,1fr)}
+.ed{min-height:0;min-width:0;position:relative;background:var(--ed-bg);border-radius:0 0 0 16px;overflow:hidden}
+.ed .CodeMirror{height:100%}
+.ed textarea.fb{width:100%;height:100%;border:0;outline:0;resize:none;background:var(--ed-bg);color:var(--ed-fg);font:500 13.5px/1.6 var(--f-mono);padding:10px 14px;tab-size:2;white-space:pre}
+.pvw{display:flex;flex-direction:column;min-width:0;min-height:0;border-left:1px solid var(--gbr);background:var(--well);border-radius:0 0 16px 0}
+.pvbar{display:flex;align-items:center;gap:8px;padding:6px 10px;border-bottom:1px solid var(--gbr);font-weight:700;font-size:12px}
+.pvbar .gap{flex:1}
+select,.sm{border:1px solid var(--gbr);background:var(--well);color:var(--ink);border-radius:9px;padding:4px 8px;font:inherit;font-size:12px}
+.sm{background:var(--key);font-weight:700;box-shadow:0 2px 0 var(--edge)}
+.pvfr{flex:1;min-height:0;overflow:hidden;position:relative}
+.pvfr iframe{border:0;background:#fff;transform-origin:0 0;position:absolute;left:0;top:0}
+.panel{display:flex;flex-direction:column;height:190px;min-height:0;overflow:hidden}
+.panel.min{height:auto}
+.ph{display:flex;align-items:center;gap:10px;padding:7px 12px;border-bottom:1px solid var(--gbr);font-size:10.5px;letter-spacing:1.2px;font-weight:800;color:var(--muted)}
+.ph .cnt{background:var(--well);border-radius:9px;padding:0 7px;color:var(--ink);letter-spacing:0}
+.ph .gap{flex:1}
+.con{flex:1;overflow:auto;padding:6px 12px;font:500 12px/1.6 var(--f-mono)}
+.con .l{white-space:pre-wrap;word-break:break-word}
+.con .l.warn{color:var(--warn)}.con .l.error{color:var(--danger)}.con .l.sys{color:var(--accent)}.con .l.ok{color:var(--ok)}
+.con a{color:var(--accent)}
+.con .l button{margin-left:8px;border:1px solid var(--gbr);background:var(--key);border-radius:8px;padding:1px 9px;font:700 11px var(--f-body)}
+.con .empty{color:var(--muted)}
+.status{display:flex;align-items:center;gap:16px;padding:5px 14px;font-size:11.5px;color:var(--muted);border-radius:12px}
+.status .gap{flex:1}
+.status b{color:var(--ink);font-weight:700}
+.status .ok{color:var(--ok)}.status .bad{color:var(--danger)}
+/* kod muharriri mavzusi */
+.cm-s-varaq.CodeMirror{background:var(--ed-bg);color:var(--ed-fg);font:500 13.5px/1.6 var(--f-mono)}
+.cm-s-varaq .CodeMirror-gutters{background:var(--ed-bg);border-right:1px solid rgba(128,140,170,.18)}
+.cm-s-varaq .CodeMirror-linenumber{color:var(--ed-gut)}
+.cm-s-varaq .CodeMirror-cursor{border-left:2px solid var(--ed-fg)}
+.cm-s-varaq .CodeMirror-activeline-background{background:var(--ed-line)}
+.cm-s-varaq .CodeMirror-selected,.cm-s-varaq.CodeMirror-focused .CodeMirror-selected{background:var(--ed-sel)}
+.cm-s-varaq .CodeMirror-matchingbracket{color:inherit!important;outline:1px solid var(--accent);background:transparent}
+.cm-s-varaq .CodeMirror-matchingtag{background:var(--ed-line);outline:1px solid var(--accent)}
+.cm-s-varaq .cm-tag{color:var(--syn-tag)}.cm-s-varaq .cm-bracket{color:var(--syn-pun)}.cm-s-varaq .cm-attribute{color:var(--syn-attr)}
+.cm-s-varaq .cm-string,.cm-s-varaq .cm-string-2{color:var(--syn-str)}.cm-s-varaq .cm-comment{color:var(--syn-com);font-style:italic}
+.cm-s-varaq .cm-number{color:var(--syn-num)}.cm-s-varaq .cm-property{color:var(--syn-prop)}.cm-s-varaq .cm-qualifier,.cm-s-varaq .cm-def{color:var(--syn-tag)}
+.cm-s-varaq .cm-atom,.cm-s-varaq .cm-keyword,.cm-s-varaq .cm-builtin,.cm-s-varaq .cm-meta{color:var(--syn-kw)}
+.cm-s-varaq .cm-variable-2{color:var(--syn-attr)}.cm-s-varaq .cm-error{color:var(--danger)}
+.CodeMirror-foldgutter-open,.CodeMirror-foldgutter-folded{color:var(--ed-gut)}
+/* suyuq shisha: har bir guruhga bitta dog' */
+.lq{position:fixed;left:0;top:0;z-index:300;pointer-events:none;border-radius:11px;will-change:transform;contain:layout paint style;background:radial-gradient(80% 60% at 28% 0%,rgba(255,255,255,.62),rgba(255,255,255,0) 62%),radial-gradient(70% 70% at 85% 115%,rgba(160,185,255,.5),rgba(160,185,255,0) 65%),linear-gradient(180deg,rgba(215,225,255,.26),rgba(120,140,255,.2));border:1.5px solid rgba(255,255,255,.7);box-shadow:inset 0 1.5px 0 rgba(255,255,255,.7),inset 0 -3px 8px rgba(120,150,255,.35),0 6px 16px -6px rgba(90,110,255,.6)}
+:root[data-theme="light"] .lq{border-color:rgba(70,90,190,.45);box-shadow:inset 0 1.5px 0 #fff,inset 0 -3px 8px rgba(90,110,230,.28),0 6px 14px -6px rgba(60,80,200,.5)}
+.lq[hidden]{display:none}
+.resz{position:absolute;top:0;bottom:0;width:8px;margin-left:-4px;cursor:col-resize;z-index:5}
+@media (max-width:900px){.main{grid-template-columns:50px minmax(0,1fr)}.side{display:none}}
+</style>
+</head>
+<body>
+<div id="app">
+  <header class="bar glass">
+    <div class="brand"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/></svg>Varaq Studiya</div>
+    <div class="ttl" id="ttl">loyiha</div>
+    <div class="tools" data-lq id="tools">
+      <button class="tb lqi" id="bRevert" type="button" title="Varaq dagi hozirgi kodni qayta yuklash">Qaytarish</button>
+      <button class="tb lqi pri" id="bApply" type="button" title="Ctrl+S">Qo'llash (Varaq ga)</button>
+      <button class="tb lqi" id="bTheme" type="button" title="Mavzu (qora / och)">Mavzu</button>
+    </div>
+  </header>
+  <div class="main">
+    <nav class="act glass" data-lq id="act">
+      <button class="ab lqi on" id="aExp" type="button" title="Fayllar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/></svg></button>
+      <button class="ab lqi" id="aPv" type="button" title="Natija oynasi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg></button>
+      <button class="ab lqi" id="aCon" type="button" title="Konsol"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 9l3 3-3 3M13 15h4"/></svg></button>
+    </nav>
+    <aside class="side glass">
+      <div class="sh"><span>FAYLLAR</span><span id="projName" style="letter-spacing:0;font-weight:700"></span></div>
+      <div class="tree">
+        <div class="fold">&#9662; loyiha</div>
+        <div class="files" data-lq id="files"></div>
+      </div>
+      <div class="sfoot"><kbd>Ctrl</kbd>+<kbd>S</kbd> Varaq ga qo'llash<br><kbd>F5</kbd> Run &nbsp; <kbd>Ctrl</kbd>+<kbd>Enter</kbd> natijani yangilash</div>
+    </aside>
+    <section class="work">
+      <div class="edwrap glass">
+        <div class="tabrow">
+          <div class="tabs" data-lq id="tabs"></div>
+          <div class="runw" id="runw">
+            <button class="runb" id="runBtn" type="button" aria-haspopup="true" aria-expanded="false"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5v15a1 1 0 0 0 1.5.86l12-7.5a1 1 0 0 0 0-1.72l-12-7.5A1 1 0 0 0 7 4.5z"/></svg>Run</button>
+            <div class="menu" id="runMenu" role="menu" data-lq hidden>
+              <button class="mi lqi" type="button" role="menuitemradio" data-k="local" aria-checked="true"><b>Localhost da ko'rish</b><small>Kompyuteringizdagi server orqali</small></button>
+              <button class="mi lqi" type="button" role="menuitemradio" data-k="ngrok" aria-checked="false"><b>Ngrok orqali ko'rish</b><small>Internetdagi ochiq havola</small></button>
+            </div>
+          </div>
+        </div>
+        <div class="crumb" id="crumb">loyiha</div>
+        <div class="split" id="split">
+          <div class="ed" id="ed"></div>
+          <div class="pvw" id="pvw">
+            <div class="pvbar"><span>Natija</span><span class="gap"></span>
+              <select id="dev" aria-label="Ekran kengligi"><option value="1366">Kompyuter 1366</option><option value="1024">Planshet 1024</option><option value="768">Planshet 768</option><option value="390">Telefon 390</option></select>
+              <button class="sm" id="bRef" type="button">Yangilash</button></div>
+            <div class="pvfr" id="pvfr"><iframe id="fr" title="Natija" sandbox="allow-scripts allow-modals allow-popups"></iframe></div>
+          </div>
+        </div>
+      </div>
+      <div class="panel glass" id="panel">
+        <div class="ph"><span>KONSOL</span><span class="cnt" id="cn">0</span><span class="gap"></span><label style="font-weight:600;letter-spacing:0;display:flex;gap:6px;align-items:center"><input type="checkbox" id="auto" checked> Avto yangilash</label><button class="sm" id="cClr" type="button">Tozalash</button></div>
+        <div class="con" id="con"></div>
+      </div>
+    </section>
+  </div>
+  <footer class="status glass"><span id="stFile"><b>—</b></span><span id="stPos">Qator 1, ustun 1</span><span>Bo'shliq: 2</span><span class="gap"></span><span id="stMsg">Varaq bilan ulanmagan</span><span id="stLink"></span></footer>
+</div>
+
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/xml/xml.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/css/css.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/javascript/javascript.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/fold/xml-fold.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/fold/brace-fold.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/fold/foldcode.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/fold/foldgutter.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/edit/closetag.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/edit/closebrackets.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/edit/matchbrackets.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/edit/matchtags.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/selection/active-line.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/comment/comment.min.js"></script>
+<script>
+(function(){
+'use strict';
+var $ = function(id){ return document.getElementById(id); };
+var opener_ = window.opener && !window.opener.closed ? window.opener : null;
+var S = { files: {}, order: ['html','css','js','all'], open: ['html'], cur: 'html', tpl: '', imgs: {}, hook: '', pvSrc: '', port: 3000, run: 'local', linked: false, title: 'loyiha', nCon: 0, docs: {}, cm: null, fb: null, tm: 0 };
+var META = {
+  html: { name: 'index.html', ic: 'html', lab: '&lt;&gt;', mode: { name: 'xml', htmlMode: true }, lang: 'HTML' },
+  css: { name: 'style.css', ic: 'css', lab: '#', mode: 'css', lang: 'CSS' },
+  js: { name: 'script.js', ic: 'js', lab: 'JS', mode: 'javascript', lang: 'JavaScript' },
+  all: { name: 'sayt.html', ic: 'all', lab: '&#9673;', mode: { name: 'xml', htmlMode: true }, lang: 'HTML', ro: true }
+};
+try { S.run = localStorage.getItem('varaq.run') === 'ngrok' ? 'ngrok' : 'local'; var pp = parseInt(localStorage.getItem('varaq.pvPort'), 10); if (pp) S.port = pp; } catch (e) {}
+
+/* ---------- mavzu ---------- */
+function setTheme(t){ document.documentElement.dataset.theme = t === 'light' ? 'light' : 'dark'; try { localStorage.setItem('varaq.theme', t === 'light' ? 'light' : 'dark'); } catch (e) {} setTimeout(lqRefresh, 30); }
+try { setTheme(localStorage.getItem('varaq.theme') === 'light' ? 'light' : 'dark'); } catch (e) {}
+$('bTheme').addEventListener('click', function(){ setTheme(document.documentElement.dataset.theme === 'light' ? 'dark' : 'light'); });
+
+/* ---------- fayl qiymatlari ---------- */
+function F(k){ return S.files[k] || (S.files[k] = { text: '', base: '' }); }
+function getV(k){ var d = S.docs[k]; return d ? d.getValue() : (S.fb && S.cur === k ? S.fb.value : F(k).text); }
+function syncText(){ ['html','css','js'].forEach(function(k){ var d = S.docs[k]; if (d) F(k).text = d.getValue(); }); if (S.fb && S.cur !== 'all') F(S.cur).text = S.fb.value; }
+function dirty(k){ return k !== 'all' && F(k).text !== F(k).base; }
+function expand(t){ return t.replace(/local:([\w-]+)/g, function(m, k){ return S.imgs[k] || m; }); }
+function compose(){
+  syncText();
+  var h = expand(F('html').text), c = expand(F('css').text), j = F('js').text;
+  if (/<!doctype|<html/i.test(h)){
+    var d = h; if (c && !/<style/i.test(d)) d = /<\/head>/i.test(d) ? d.replace(/<\/head>/i, '<style>\n' + c + '\n</style>\n</head>') : '<style>\n' + c + '\n</style>\n' + d;
+    if (j && !/<script/i.test(d)) d = /<\/body>/i.test(d) ? d.replace(/<\/body>/i, '<' + 'script>\n' + j + '\n</' + 'script>\n</body>') : d + '<' + 'script>\n' + j + '\n</' + 'script>';
+    return d;
+  }
+  if (!S.tpl) return '<!doctype html><html><head><meta charset="utf-8"><style>\n' + c + '\n</style></head><body>\n' + h + '\n<' + 'script>\n' + j + '\n</' + 'script></body></html>';
+  return S.tpl.replace('<!--@@H@@-->', function(){ return h; }).replace('/*@@C@@*/', function(){ return c; }).replace('/*@@J@@*/', function(){ return j; });
+}
+
+/* ---------- konsol ---------- */
+function say(text, cls, link, btn){
+  var c = $('con'), e0 = c.querySelector('.empty'); if (e0) e0.remove();
+  var l = document.createElement('div'); l.className = 'l' + (cls ? ' ' + cls : ''); l.textContent = text;
+  if (link){ l.appendChild(document.createTextNode(' ')); var a = document.createElement('a'); a.href = link; a.target = '_blank'; a.rel = 'noopener'; a.textContent = link; l.appendChild(a); }
+  if (btn){ var b = document.createElement('button'); b.type = 'button'; b.textContent = btn.t; b.addEventListener('click', btn.f); l.appendChild(b); }
+  c.appendChild(l); if (c.children.length > 400) c.firstChild.remove();
+  c.scrollTop = c.scrollHeight; S.nCon = c.children.length; $('cn').textContent = S.nCon; return l;
+}
+function conEmpty(){ $('con').innerHTML = '<div class="empty">console.log(...) va xatolar shu yerda ko\'rinadi</div>'; S.nCon = 0; $('cn').textContent = '0'; }
+$('cClr').addEventListener('click', conEmpty); conEmpty();
+function status(msg, cls){ var m = $('stMsg'); m.textContent = msg; m.className = cls || ''; }
+
+/* ---------- natija (iframe) ---------- */
+var HOOK_DEF = '<' + 'script>(function(){function s(l,a){try{parent.postMessage({varaq:"log",level:l,text:[].map.call(a,function(x){try{return typeof x==="string"?x:JSON.stringify(x)}catch(e){return String(x)}}).join(" ")},"*")}catch(e){}}["log","info","warn","error"].forEach(function(k){var o=console[k];console[k]=function(){s(k==="info"?"log":k,arguments);o.apply(console,arguments)}});window.addEventListener("error",function(e){parent.postMessage({varaq:"err",msg:String(e.message),line:e.lineno},"*")})})();<' + '/script>';
+function injHook(doc){
+  var hook = S.hook || HOOK_DEF, m = /<head[^>]*>/i.exec(doc) || /<html[^>]*>/i.exec(doc) || /^\s*<!doctype[^>]*>/i.exec(doc);
+  return m ? doc.slice(0, m.index + m[0].length) + hook + doc.slice(m.index + m[0].length) : hook + doc;
+}
+function prev(){
+  if (S.cur !== 'all') syncText();
+  if ($('auto').checked || arguments.length) {}
+  var d = compose(); if (!d.trim()){ $('fr').srcdoc = ''; return; }
+  $('fr').srcdoc = injHook(d); fit();
+}
+function prevSoon(){ if (!$('auto').checked) return; clearTimeout(S.tm); S.tm = setTimeout(prev, 350); }
+$('bRef').addEventListener('click', function(){ conEmpty(); prev(); });
+window.addEventListener('message', function(e){
+  var d = e.data; if (!d) return;
+  if (d.varaq){
+    if (e.source !== $('fr').contentWindow) return;
+    if (d.varaq === 'log') say(String(d.text), d.level === 'warn' || d.level === 'error' ? d.level : '');
+    else if (d.varaq === 'err') say('Xato: ' + d.msg + (d.line ? ' (qator ' + d.line + ')' : ''), 'error');
+    return;
+  }
+  if (d.vqs && e.source === opener_) fromVaraq(d);
+});
+function fit(){
+  var w = $('pvfr'), fr = $('fr'); if (!w.clientWidth) return;
+  var dev = +$('dev').value || 1366, k = Math.min(1, w.clientWidth / dev) || 1;
+  fr.style.width = dev + 'px'; fr.style.height = Math.max(200, Math.round(w.clientHeight / k)) + 'px'; fr.style.transform = 'scale(' + k + ')';
+}
+$('dev').addEventListener('change', fit); window.addEventListener('resize', function(){ fit(); lqRefresh(); });
+
+/* ---------- muharrir ---------- */
+function initEditor(){
+  var CMr = window.CodeMirror, host = $('ed');
+  if (CMr && !S.cm && !S.fb){
+    S.cm = CMr(host, { value: '', mode: META.html.mode, theme: 'varaq', lineNumbers: true, tabSize: 2, indentUnit: 2, indentWithTabs: false, smartIndent: true,
+      matchBrackets: true, autoCloseBrackets: true, autoCloseTags: true, matchTags: { bothTags: true }, styleActiveLine: true, foldGutter: true,
+      gutters: ['CodeMirror-linenumbers', 'CodeMirror-foldgutter'], lineWrapping: false,
+      extraKeys: { 'Ctrl-S': function(){ apply(); }, 'Cmd-S': function(){ apply(); }, 'Ctrl-Enter': function(){ prev(1); }, 'Ctrl-/': 'toggleComment', 'Cmd-/': 'toggleComment',
+        'Tab': function(c){ if (c.somethingSelected()) c.indentSelection('add'); else c.replaceSelection('  ', 'end'); }, 'Shift-Tab': 'indentLess' } });
+    ['html','css','js','all'].forEach(function(k){ S.docs[k] = CMr.Doc(F(k).text, META[k].mode); });
+    S.cm.on('change', onEdit); S.cm.on('cursorActivity', pos);
+    S.cm.swapDoc(S.docs[S.cur]); S.cm.setOption('readOnly', !!META[S.cur].ro);
+    setTimeout(function(){ S.cm.refresh(); }, 30); setTimeout(function(){ S.cm.refresh(); }, 300);
+  } else if (!CMr && !S.fb){
+    S.fb = document.createElement('textarea'); S.fb.className = 'fb'; S.fb.spellcheck = false; host.appendChild(S.fb);
+    S.fb.value = F(S.cur).text; S.fb.readOnly = !!META[S.cur].ro;
+    S.fb.addEventListener('input', onEdit);
+    S.fb.addEventListener('keydown', function(e){ if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's'){ e.preventDefault(); apply(); } else if ((e.ctrlKey || e.metaKey) && e.key === 'Enter'){ e.preventDefault(); prev(1); } else if (e.key === 'Tab'){ e.preventDefault(); var a = S.fb.selectionStart; S.fb.setRangeText('  ', a, S.fb.selectionEnd, 'end'); onEdit(); } });
+  }
+}
+var loading = false;
+function onEdit(){ if (loading) return; if (S.cur !== 'all'){ F(S.cur).text = getV(S.cur); } renderTabs(); renderFiles(); prevSoon(); }
+function pos(){ if (!S.cm) return; var c = S.cm.getCursor(); $('stPos').textContent = 'Qator ' + (c.line + 1) + ', ustun ' + (c.ch + 1); }
+function setCur(k){
+  if (S.cur !== 'all') F(S.cur).text = getV(S.cur);
+  S.cur = k; if (S.open.indexOf(k) < 0) S.open.push(k);
+  if (k === 'all'){ loading = true; var t = compose(); F('all').text = t; if (S.docs.all) S.docs.all.setValue(t); loading = false; }
+  if (S.cm){ S.cm.swapDoc(S.docs[k]); S.cm.setOption('readOnly', !!META[k].ro); S.cm.clearHistory && 0; setTimeout(function(){ S.cm.refresh(); S.cm.focus(); }, 0); }
+  else if (S.fb){ S.fb.value = F(k).text; S.fb.readOnly = !!META[k].ro; }
+  $('crumb').textContent = S.title + '  ›  ' + META[k].name + (META[k].ro ? '  (faqat ko\'rish)' : '');
+  $('stFile').innerHTML = '<b>' + META[k].lang + '</b>';
+  renderTabs(); renderFiles(); setTimeout(lqRefresh, 10);
+}
+function closeTab(k){
+  var i = S.open.indexOf(k); if (i < 0) return; S.open.splice(i, 1);
+  if (!S.open.length) S.open.push('html');
+  if (S.cur === k) setCur(S.open[Math.max(0, i - 1)]); else renderTabs();
+}
+function renderFiles(){
+  var h = '';
+  S.order.forEach(function(k){ var m = META[k]; h += '<button type="button" class="f lqi' + (S.cur === k ? ' on' : '') + '" data-k="' + k + '"><span class="ic ' + m.ic + '">' + m.lab + '</span><span class="nm">' + m.name + '</span>' + (m.ro ? '<span class="ro">ko\'rish</span>' : '') + (dirty(k) ? '<span class="dot" title="Qo\'llanmagan"></span>' : '') + '</button>'; });
+  $('files').innerHTML = h; lqRefreshSoon();
+}
+function renderTabs(){
+  var h = '';
+  S.open.forEach(function(k){ var m = META[k]; h += '<div class="tab lqi' + (S.cur === k ? ' on' : '') + '" data-k="' + k + '" role="tab"><span>' + m.name + '</span>' + (dirty(k) ? '<span class="dot"></span>' : '') + '<span class="x" data-x="' + k + '" title="Yopish">&times;</span></div>'; });
+  $('tabs').innerHTML = h;
+  var any = dirty('html') || dirty('css') || dirty('js');
+  $('ttl').textContent = S.title + ' — ' + META[S.cur].name + (any ? '  ● qo\'llanmagan o\'zgarishlar bor' : '');
+  document.title = (any ? '● ' : '') + 'Varaq Studiya — ' + S.title;
+  lqRefreshSoon();
+}
+$('files').addEventListener('click', function(e){ var b = e.target.closest('[data-k]'); if (b) setCur(b.dataset.k); });
+$('tabs').addEventListener('click', function(e){ var x = e.target.closest('[data-x]'); if (x){ e.stopPropagation(); closeTab(x.dataset.x); return; } var t = e.target.closest('[data-k]'); if (t) setCur(t.dataset.k); });
+$('tabs').addEventListener('auxclick', function(e){ if (e.button === 1){ var t = e.target.closest('[data-k]'); if (t) closeTab(t.dataset.k); } });
+
+/* ---------- panel tugmalari ---------- */
+function toggle(id, on){ $(id).hidden = !on; }
+$('aPv').addEventListener('click', function(){ var on = $('pvw').hidden; $('pvw').hidden = !on; $('split').classList.toggle('nopv', !on); this.classList.toggle('on', on); if (on) { prev(); } setTimeout(function(){ fit(); if (S.cm) S.cm.refresh(); lqRefresh(); }, 20); });
+$('aCon').addEventListener('click', function(){ var p = $('panel'); p.hidden = !p.hidden; this.classList.toggle('on', !p.hidden); setTimeout(function(){ fit(); if (S.cm) S.cm.refresh(); lqRefresh(); }, 20); });
+$('aPv').classList.add('on'); $('aCon').classList.add('on');
+$('aExp').addEventListener('click', function(){ var s = document.querySelector('.side'), m = document.querySelector('.main'); s.hidden = !s.hidden; m.style.gridTemplateColumns = s.hidden ? '50px minmax(0,1fr)' : ''; this.classList.toggle('on', !s.hidden); setTimeout(function(){ if (S.cm) S.cm.refresh(); fit(); lqRefresh(); }, 20); });
+
+/* ---------- Varaq bilan aloqa ---------- */
+function toV(m){ if (opener_ && !opener_.closed){ try { opener_.postMessage(m, '*'); return true; } catch (e) {} } return false; }
+function load(d, keep){
+  loading = true;
+  S.title = d.title || S.title; $('projName').textContent = S.title;
+  ['html','css','js'].forEach(function(k){ var t = (d.files && d.files[k]) || ''; var f = F(k); f.text = t; f.base = t; if (S.docs[k]) S.docs[k].setValue(t); if (S.fb && S.cur === k) S.fb.value = t; });
+  if (d.tpl != null) S.tpl = d.tpl; if (d.imgs) S.imgs = d.imgs; if (d.hook) S.hook = d.hook; if (d.pvSrc) S.pvSrc = d.pvSrc;
+  if (d.port) S.port = d.port; if (d.run) { S.run = d.run === 'ngrok' ? 'ngrok' : 'local'; runMark(); }
+  if (d.theme && !keep) setTheme(d.theme);
+  loading = false; S.linked = true;
+  if (S.cur === 'all') setCur('all'); else { renderTabs(); renderFiles(); pos(); }
+  $('stFile').innerHTML = '<b>' + META[S.cur].lang + '</b>'; $('crumb').textContent = S.title + '  ›  ' + META[S.cur].name;
+  status('Varaq bilan ulangan', 'ok'); prev();
+}
+function fromVaraq(d){
+  if (d.vqs === 'init'){
+    syncText();
+    if (S.linked && (dirty('html') || dirty('css') || dirty('js')) && d.force !== true && !confirm('Qo\'llanmagan o\'zgarishlar bor. Varaq dagi hozirgi kod bilan almashtirilsinmi?')) return;
+    load(d, S.linked);
+  } else if (d.vqs === 'applied'){
+    $('bApply').disabled = false;
+    if (d.error){ say('Qo\'llanmadi: ' + d.error, 'error'); status('Qo\'llanmadi', 'bad'); return; }
+    load({ title: d.title, files: d.files, tpl: d.tpl, imgs: d.imgs }, true);
+    say(d.msg || 'Qo\'llandi.', 'ok'); status(d.msg || 'Qo\'llandi', 'ok');
+  }
+}
+function apply(){
+  syncText();
+  if (!opener_ || opener_.closed){ say('Varaq oynasi topilmadi. Studiyani Varaq dan oching.', 'error'); status('Ulanmagan', 'bad'); return; }
+  if (!dirty('html') && !dirty('css') && !dirty('js')){ status('O\'zgarish yo\'q'); say('O\'zgarish yo\'q.'); return; }
+  $('bApply').disabled = true; status('Qo\'llanmoqda...');
+  toV({ vqs: 'apply', html: F('html').text, css: F('css').text, js: F('js').text });
+}
+$('bApply').addEventListener('click', apply);
+$('bRevert').addEventListener('click', function(){ if (!toV({ vqs: 'reload' })) say('Varaq oynasi topilmadi.', 'error'); });
+window.addEventListener('beforeunload', function(e){ syncText(); toV({ vqs: 'closed' }); if (dirty('html') || dirty('css') || dirty('js')){ e.preventDefault(); e.returnValue = ''; } });
+document.addEventListener('keydown', function(e){
+  var k = e.key.toLowerCase();
+  if ((e.ctrlKey || e.metaKey) && k === 's'){ e.preventDefault(); apply(); }
+  else if (e.key === 'F5'){ e.preventDefault(); run(S.run); }
+  else if ((e.ctrlKey || e.metaKey) && e.key === 'Enter'){ e.preventDefault(); prev(1); }
+  else if (e.key === 'Escape') menu(false);
+});
+
+/* ---------- Run: Localhost / Ngrok ---------- */
+function runMark(){ $('runMenu').querySelectorAll('[data-k]').forEach(function(b){ b.setAttribute('aria-checked', String(b.dataset.k === S.run)); }); }
+function menu(on){ var m = $('runMenu'); if (m.hidden === !on) return; m.hidden = !on; $('runBtn').setAttribute('aria-expanded', String(on)); lqRefresh(); }
+$('runBtn').addEventListener('click', function(e){ e.stopPropagation(); menu($('runMenu').hidden); });
+$('runMenu').addEventListener('click', function(e){ var b = e.target.closest('[data-k]'); if (!b) return; S.run = b.dataset.k; try { localStorage.setItem('varaq.run', S.run); } catch (x) {} runMark(); menu(false); run(S.run); });
+document.addEventListener('pointerdown', function(e){ if (!e.target.closest('.runw')) menu(false); }, true);
+function dlPv(){ if (!S.pvSrc){ say('Server kodi Varaq dan olinadi: studiyani Varaq dan oching.', 'warn'); return; } var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([S.pvSrc], { type: 'text/javascript' })); a.download = 'varaq-preview.js'; document.body.appendChild(a); a.click(); a.remove(); say('varaq-preview.js yuklandi. Terminalda: node varaq-preview.js', 'sys'); }
+async function run(kind){
+  var body;
+  try { var full = compose(); body = JSON.stringify({ full: full, html: F('html').text, css: expand(F('css').text), js: F('js').text }); }
+  catch (e) { say('Kodni yig\'ib bo\'lmadi.', 'error'); return; }
+  var wait = say(kind === 'ngrok' ? 'Ngrok ishga tushirilmoqda (bir necha soniya)...' : 'Localhost ga yuborilmoqda...', 'sys'); status(kind === 'ngrok' ? 'Ngrok...' : 'Localhost...');
+  var r, d;
+  try { r = await fetch('http://127.0.0.1:' + S.port + '/run-' + kind, { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: body }); d = await r.json(); }
+  catch (e) { say('Server topilmadi. Kompyuteringizda varaq-preview.js ni ishga tushiring (terminalda: node varaq-preview.js). Brauzer "mahalliy tarmoqqa kirish" so\'rasa, ruxsat bering.', 'error', null, { t: 'varaq-preview.js ni yuklab olish', f: dlPv }); status('Server topilmadi', 'bad'); return; }
+  if (!r.ok || !d.url){ say((d && d.error) || 'Xato yuz berdi.', 'error', d && d.local); status('Xato', 'bad'); return; }
+  var w = null; try { w = window.open(d.url, '_blank', 'noopener'); } catch (e2) {}
+  say(w ? (kind === 'ngrok' ? 'Ngrok manzili:' : 'Ochildi:') : 'Oyna bloklandi, havolani bosing:', 'ok', d.url);
+  status(kind === 'ngrok' ? 'Ngrok ishlayapti' : 'Localhost ishlayapti', 'ok'); var lk = $('stLink'); lk.innerHTML = ''; var a = document.createElement('a'); a.href = d.url; a.target = '_blank'; a.rel = 'noopener'; a.style.color = 'var(--accent)'; a.textContent = d.url; lk.appendChild(a);
+}
+
+/* ---------- suyuq shisha: har bir guruhga bitta dog' ---------- */
+var LQ = [], RM = false; try { RM = matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) {}
+function lqMake(root){
+  var d = { root: root, b: document.createElement('div'), cur: null, raf: 0, t: 0, init: false, s: { x: 0, y: 0, w: 0, h: 0, vx: 0, vy: 0, vw: 0, vh: 0 }, g: { x: 0, y: 0, w: 0, h: 0 } };
+  d.b.className = 'lq'; d.b.hidden = true; d.b.setAttribute('aria-hidden', 'true'); document.body.appendChild(d.b); LQ.push(d);
+  root.addEventListener('pointerover', function(e){ var it = e.target.closest('.lqi'); if (it && root.contains(it) && !it.disabled) lqGo(d, it, true); }, { passive: true });
+  root.addEventListener('pointerleave', function(){ lqRest(d, true); });
+  root.addEventListener('focusin', function(e){ var it = e.target.closest('.lqi'); if (it) lqGo(d, it, true); });
+  return d;
+}
+function lqItems(d){ var a = d.root.querySelectorAll('.lqi'), o = []; for (var i = 0; i < a.length; i++){ var r = a[i].getBoundingClientRect(); if (r.width > 2 && r.height > 2 && !a[i].disabled && a[i].offsetParent !== null) o.push(a[i]); } return o; }
+function lqRestEl(d){ var a = lqItems(d); for (var i = 0; i < a.length; i++) if (a[i].classList.contains('on') || a[i].getAttribute('aria-checked') === 'true') return a[i]; return a[0] || null; }
+function lqGoal(d){ var r = d.cur.getBoundingClientRect(); d.g = { x: r.left, y: r.top, w: r.width, h: r.height }; var st = d.b.style; st.borderRadius = getComputedStyle(d.cur).borderRadius; st.width = r.width + 'px'; st.height = r.height + 'px'; }
+function lqDraw(d){
+  var s = d.s, sp = Math.abs(s.vx) + Math.abs(s.vy), k = Math.min(sp / 2200, .3), ax = Math.abs(s.vx) / (sp + 1), bw = d.g.w || 1, bh = d.g.h || 1;
+  var sx = 1 + k * ax - k * .5 * (1 - ax), sy = 1 + k * (1 - ax) - k * .5 * ax;
+  d.b.style.transform = 'translate(' + (s.x + (s.w - bw) / 2) + 'px,' + (s.y + (s.h - bh) / 2) + 'px) scale(' + (sx * Math.max(s.w, 1) / bw) + ',' + (sy * Math.max(s.h, 1) / bh) + ')';
+}
+function lqStep(d, now){
+  var dt = Math.min((now - d.t) / 1000, .032); d.t = now; var s = d.s, g = d.g, K = 260, C = 12, Kw = 220, Cw = 10;
+  s.vx += ((g.x - s.x) * K - s.vx * C) * dt; s.x += s.vx * dt; s.vy += ((g.y - s.y) * K - s.vy * C) * dt; s.y += s.vy * dt;
+  s.vw += ((g.w - s.w) * Kw - s.vw * Cw) * dt; s.w += s.vw * dt; s.vh += ((g.h - s.h) * Kw - s.vh * Cw) * dt; s.h += s.vh * dt;
+  lqDraw(d);
+  var rest = Math.abs(g.x - s.x) < .3 && Math.abs(g.y - s.y) < .3 && Math.abs(g.w - s.w) < .3 && Math.abs(g.h - s.h) < .3 && Math.abs(s.vx) + Math.abs(s.vy) + Math.abs(s.vw) + Math.abs(s.vh) < .6;
+  if (rest){ s.x = g.x; s.y = g.y; s.w = g.w; s.h = g.h; s.vx = s.vy = s.vw = s.vh = 0; lqDraw(d); d.raf = 0; } else d.raf = requestAnimationFrame(function(n){ lqStep(d, n); });
+}
+function lqSnap(d){ var s = d.s, g = d.g; s.x = g.x; s.y = g.y; s.w = g.w; s.h = g.h; s.vx = s.vy = s.vw = s.vh = 0; lqDraw(d); }
+function lqGo(d, el, anim){
+  if (d.cur === el && d.init) return; d.cur = el; lqGoal(d); d.b.hidden = false;
+  if (!d.init || RM || !anim){ lqSnap(d); d.init = true; return; }
+  if (!d.raf){ d.t = performance.now(); d.raf = requestAnimationFrame(function(n){ lqStep(d, n); }); }
+}
+function lqRest(d, anim){ var e = lqRestEl(d); if (e) lqGo(d, e, anim); }
+function lqRefresh(){
+  LQ.forEach(function(d){
+    if (d.root.hidden || !d.root.offsetParent && getComputedStyle(d.root).position !== 'fixed'){ d.b.hidden = true; d.cur = null; d.init = false; return; }
+    var a = lqItems(d); if (!a.length){ d.b.hidden = true; d.cur = null; d.init = false; return; }
+    var over = d.root.matches(':hover') ? d.cur : null, el = over && a.indexOf(over) >= 0 ? over : lqRestEl(d);
+    if (el !== d.cur || !d.init){ d.cur = null; d.init = false; lqGo(d, el, false); } else if (!d.raf){ lqGoal(d); lqSnap(d); }
+  });
+}
+var lqT = 0; function lqRefreshSoon(){ if (lqT) return; lqT = setTimeout(function(){ lqT = 0; lqRefresh(); }, 40); }
+document.querySelectorAll('[data-lq]').forEach(lqMake);
+addEventListener('scroll', lqRefreshSoon, true);
+try { var ro = new ResizeObserver(lqRefreshSoon); ro.observe(document.body); } catch (e) {}
+
+/* ---------- boshlash ---------- */
+function demo(){
+  load({ title: 'namuna', files: { html: '<header class="header" id="header">\n  <h1 id="title">Salom, Varaq!</h1>\n</header>', css: 'body {\n  margin: 0;\n  font-family: sans-serif;\n}\n.header {\n  padding: 40px;\n  background: #5b6bff;\n  color: #fff;\n}', js: 'console.log("Studiya tayyor");' } }, true);
+  status('Mustaqil rejim: Varaq bilan ulanmagan');
+  say('Studiya Varaq dan ochilmagan, namuna kod ko\'rsatilmoqda. Run (Localhost / Ngrok) ishlaydi, "Qo\'llash" faqat Varaq dan ochilganda.', 'warn');
+}
+function start(){
+  initEditor(); setCur('html');
+  if (opener_){ toV({ vqs: 'ready' }); setTimeout(function(){ if (!S.linked) demo(); }, 1500); } else demo();
+  fit(); lqRefresh(); setTimeout(lqRefresh, 400);
+}
+if (window.CodeMirror) start(); else window.addEventListener('load', function(){ setTimeout(start, 20); });
+setTimeout(function(){ if (S.cm) S.cm.refresh(); }, 600);
+})();
+</script>
+</body>
+</html>
