@@ -6,8 +6,7 @@
 'use strict';
 const http = require('http'), fs = require('fs'), path = require('path'), cp = require('child_process');
 const PORT = parseInt(process.argv[2] || process.env.PORT, 10) || 3000;
-/* Electron: asar ichi faqat o'qish uchun, shuning uchun preview.html foydalanuvchi papkasiga yoziladi */
-const PUB = process.env.VARAQ_DATA_DIR ? path.join(process.env.VARAQ_DATA_DIR, 'public') : path.join(__dirname, 'public'), FILE = path.join(PUB, 'preview.html');
+const PUB = path.join(__dirname, 'public'), FILE = path.join(PUB, 'preview.html');
 let ngrokProc = null;
 
 function page(b) {
@@ -53,7 +52,7 @@ function local(req) {
 }
 function send(res, code, obj) { res.writeHead(code, { 'Content-Type': 'application/json; charset=utf-8' }); res.end(JSON.stringify(obj)); }
 
-const server = http.createServer((req, res) => {
+http.createServer((req, res) => {
   res.setHeader('Access-Control-Allow-Origin', '*');
   res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
   res.setHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
@@ -80,13 +79,7 @@ const server = http.createServer((req, res) => {
     return;
   }
   send(res, 404, { error: 'Topilmadi' });
-});
-server.on('error', (e) => {
-  if (e.code === 'EADDRINUSE') console.error('Varaq ko\'rish serveri: ' + PORT + '-port band (boshqa nusxa ishlayotgan bo\'lishi mumkin).');
-  else console.error('Varaq ko\'rish serveri xatosi: ' + e.message);
-});
-server.listen(PORT, '127.0.0.1', () => console.log('Varaq ko\'rish serveri: http://localhost:' + PORT + '  (to\'xtatish: Ctrl+C)'));
+}).listen(PORT, '127.0.0.1', () => console.log('Varaq ko\'rish serveri: http://localhost:' + PORT + '  (to\'xtatish: Ctrl+C)'));
 
 process.on('exit', () => { try { if (ngrokProc && ngrokProc.exitCode === null) ngrokProc.kill(); } catch (e) {} });
 process.on('SIGINT', () => process.exit(0));
-process.on('SIGTERM', () => process.exit(0));
